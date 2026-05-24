@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Product Catalog — Macro Wholesale{% endblock %}
+{% block content %}
+<div class="breadcrumb-section mb-0">
+  <div class="container-xl"><nav><ol class="breadcrumb mb-0 small">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+    <li class="breadcrumb-item active">Catalog</li>
+  </ol></nav></div>
+</div>
+<div class="container-xl py-4">
+  <!-- Search bar -->
+  <div class="card mb-4 border-0 shadow-sm p-3">
+    <form class="row g-2 align-items-center" method="GET">
+      <div class="col-lg-6">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" class="form-control border-start-0" placeholder="Search products, brands, SKUs…" value="{{ search }}"/>
+        </div>
+      </div>
+      <div class="col-lg-3">
+        <select name="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2">
+        <select name="sort" class="form-select">
+          <option value="name" {% if sort=='name' %}selected{% endif %}>Name A-Z</option>
+          <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Price: Low-High</option>
+          <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price: High-Low</option>
+          <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+        </select>
+      </div>
+      <div class="col-lg-1">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 small">
+      Showing <strong>{{ products.total }}</strong> product{% if products.total != 1 %}s{% endif %}
+      {% if search %} for "<strong>{{ search }}</strong>"{% endif %}
+    </p>
+    {% if search or selected_category %}
+    <a href="{{ url_for('products.catalog') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x me-1"></i>Clear Filters</a>
+    {% endif %}
+  </div>
+
+  <!-- Grid -->
+  {% if products.items %}
+  <div class="row g-4">
+    {% for product in products.items %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card product-card h-100">
+        <div class="card-img-top d-flex align-items-center justify-content-center bg-light position-relative" style="height:180px">
+          <i class="bi bi-box-seam display-3 text-secondary opacity-25"></i>
+          {% if product.is_featured %}
+          <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">⭐ Featured</span>
+          {% endif %}
+          {% if product.stock_qty < 50 %}
+          <span class="badge bg-danger position-absolute top-0 end-0 m-2">Low Stock</span>
+          {% endif %}
+        </div>
+        <div class="card-body d-flex flex-column">
+          <div class="small text-muted mb-1">{{ product.category.name }} · {{ product.brand or 'Generic' }}</div>
+          <h6 class="fw-600 mb-1">{{ product.name }}</h6>
+          <div class="small text-muted mb-2">SKU: {{ product.sku }}</div>
+          <div class="d-flex align-items-baseline gap-2 mb-2">
+            <span class="price-badge px-2 py-1 rounded fw-700">{{ format_currency(product.wholesale_price) }}</span>
+            <span class="text-muted text-decoration-line-through small">{{ format_currency(product.unit_price) }}</span>
+          </div>
+          {% if product.bulk_price %}
+          <div class="badge bg-success-subtle text-success small mb-2">
+            <i class="bi bi-boxes me-1"></i>Bulk: {{ format_currency(product.bulk_price) }} ({{ product.bulk_min_qty }}+)
+          </div>
+          {% endif %}
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between small text-muted mb-2">
+              <span>MOQ: {{ product.min_order_qty }} {{ product.unit }}</span>
+              <span class="{% if product.stock_qty < 50 %}stock-low{% else %}stock-ok{% endif %}">
+                {{ format_number(product.stock_qty) }}
+              </span>
+            </div>
+            <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm w-100">
+              View Details
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if products.pages > 1 %}
+  <nav class="mt-5 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if products.has_prev %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('products.catalog', page=products.prev_num, q=search, category=selected_category, sort=sort) }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% endif %}
+      {% for p in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+        <li class="page-item {% if p == products.page %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('products.catalog', page=p, q=search, category=selected_category, sort=sort) }}">{{ p }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+      {% if products.has_next %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('products.catalog', page=products.next_num, q=search, category=selected_category, sort=sort) }}"><i class="bi bi-chevron-right"></i></a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-search display-1 text-muted opacity-25"></i>
+    <h4 class="mt-3 text-muted">No products found</h4>
+    <p class="text-muted">Try adjusting your search or filters.</p>
+    <a href="{{ url_for('products.catalog') }}" class="btn btn-primary">Browse All Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

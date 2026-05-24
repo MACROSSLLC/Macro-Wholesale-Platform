@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Macro Wholesale — B2B Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container-xl position-relative">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="hero-badge mb-3 d-inline-block"><i class="bi bi-stars me-1"></i> #1 B2B Wholesale Platform</span>
+        <h1>Buy More,<br>Save More with <span class="highlight">Macro Deals</span></h1>
+        <p class="lead mt-3 opacity-75">Connect with verified suppliers. Access exclusive wholesale pricing. Volume discounts up to 15% for top-tier buyers.</p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          <a href="{{ url_for('products.catalog') }}" class="btn btn-warning btn-lg fw-600 px-4">
+            <i class="bi bi-search me-2"></i>Browse Catalog
+          </a>
+          {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Join Free
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-end">
+        <div class="row g-3 w-100">
+          <div class="col-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center border border-white border-opacity-10">
+              <div class="fs-1 fw-800 text-warning">{{ format_number(stats.products) }}+</div>
+              <div class="small opacity-75">Products</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center border border-white border-opacity-10">
+              <div class="fs-1 fw-800 text-warning">{{ format_number(stats.suppliers) }}+</div>
+              <div class="small opacity-75">Verified Suppliers</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center border border-white border-opacity-10">
+              <div class="fs-1 fw-800 text-warning">{{ format_number(stats.orders) }}+</div>
+              <div class="small opacity-75">Orders Fulfilled</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center border border-white border-opacity-10">
+              <div class="fs-1 fw-800 text-warning">{{ format_number(stats.buyers) }}+</div>
+              <div class="small opacity-75">Active Buyers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="py-5">
+  <div class="container-xl">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <h2 class="fw-700 mb-0">Shop by Category</h2>
+      <a href="{{ url_for('products.catalog') }}" class="btn btn-outline-primary btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{ url_for('products.catalog', category=cat.id) }}" class="text-decoration-none">
+          <div class="card text-center p-3 h-100">
+            <i class="bi {{ cat.icon }} fs-1 text-primary mb-2"></i>
+            <div class="fw-600 small">{{ cat.name }}</div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured %}
+<section class="py-5 bg-white">
+  <div class="container-xl">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h2 class="fw-700 mb-1">Featured Products</h2>
+        <p class="text-muted mb-0">Handpicked deals with the best wholesale prices</p>
+      </div>
+      <a href="{{ url_for('products.catalog') }}" class="btn btn-outline-primary btn-sm">See All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for product in featured %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card product-card h-100">
+          <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:200px">
+            <i class="bi bi-box-seam display-3 text-secondary opacity-25"></i>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="small text-muted mb-1">{{ product.category.name }}</div>
+            <h6 class="fw-600 mb-2">{{ product.name }}</h6>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="price-badge px-2 py-1 rounded small">{{ format_currency(product.wholesale_price) }}</span>
+              <span class="text-muted text-decoration-line-through small">{{ format_currency(product.unit_price) }}</span>
+            </div>
+            {% if product.bulk_price %}
+            <div class="badge bg-success-subtle text-success mb-2 small">Bulk: {{ format_currency(product.bulk_price) }} ({{ product.bulk_min_qty }}+ {{ product.unit }})</div>
+            {% endif %}
+            <div class="mt-auto pt-2">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">MOQ: {{ product.min_order_qty }} {{ product.unit }}</span>
+                <span class="small {% if product.stock_qty < 50 %}stock-low{% else %}stock-ok{% endif %}">
+                  {{ format_number(product.stock_qty) }} in stock
+                </span>
+              </div>
+              <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-eye me-1"></i>View Product
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Why Macro -->
+<section class="py-5">
+  <div class="container-xl">
+    <h2 class="text-center fw-700 mb-5">Why Choose Macro Wholesale?</h2>
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        <div class="bg-primary bg-opacity-10 rounded-3 p-4 h-100">
+          <i class="bi bi-shield-check fs-1 text-primary mb-3 d-block"></i>
+          <h5 class="fw-700">Verified Suppliers</h5>
+          <p class="text-muted small mb-0">All suppliers are verified and rated. Trade with confidence.</p>
+        </div>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="bg-success bg-opacity-10 rounded-3 p-4 h-100">
+          <i class="bi bi-tag fs-1 text-success mb-3 d-block"></i>
+          <h5 class="fw-700">Volume Pricing</h5>
+          <p class="text-muted small mb-0">Automatic price tiers. The more you buy, the more you save.</p>
+        </div>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="bg-warning bg-opacity-10 rounded-3 p-4 h-100">
+          <i class="bi bi-truck fs-1 text-warning mb-3 d-block"></i>
+          <h5 class="fw-700">Free Freight</h5>
+          <p class="text-muted small mb-0">Free shipping on all orders over $5,000. Fast, reliable logistics.</p>
+        </div>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="bg-info bg-opacity-10 rounded-3 p-4 h-100">
+          <i class="bi bi-headset fs-1 text-info mb-3 d-block"></i>
+          <h5 class="fw-700">24/7 Support</h5>
+          <p class="text-muted small mb-0">Dedicated account managers for Gold and Platinum buyers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+{% if not current_user.is_authenticated %}
+<section class="py-5" style="background:linear-gradient(135deg,#0f1117,#1a2540)">
+  <div class="container-xl text-center text-white">
+    <h2 class="fw-800 mb-3">Ready to Start Buying Wholesale?</h2>
+    <p class="lead opacity-75 mb-4">Join thousands of businesses saving big with Macro Wholesale.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-lg px-5 fw-600">
+      <i class="bi bi-person-plus me-2"></i>Create Free Account
+    </a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

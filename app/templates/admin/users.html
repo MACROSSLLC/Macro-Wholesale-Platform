@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}Users — Macro Wholesale{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-800 mb-0">Users</h2>
+  <div class="d-flex gap-2">
+    {% for r in ['','buyer','supplier','admin'] %}
+    <a href="{{ url_for('admin.users', role=r) }}"
+       class="btn btn-sm {% if role_filter == r %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      {{ r|capitalize or 'All' }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>User</th><th>Company</th><th>Role</th><th>Tier</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users.items %}
+        <tr>
+          <td>
+            <div class="fw-600">{{ user.username }}</div>
+            <div class="text-muted small">{{ user.email }}</div>
+          </td>
+          <td class="small">{{ user.company_name or '—' }}</td>
+          <td><span class="badge bg-{% if user.role=='admin' %}danger{% elif user.role=='supplier' %}success{% else %}primary{% endif %}">{{ user.role }}</span></td>
+          <td><span class="badge tier-badge-{{ user.tier }} px-2">{{ user.tier|upper }}</span></td>
+          <td>
+            {% if user.is_active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td>
+          <td class="small text-muted">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <!-- Tier update -->
+              <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#tierModal{{ user.id }}" title="Update Tier"><i class="bi bi-award"></i></button>
+              <!-- Toggle active -->
+              <form action="{{ url_for('admin.toggle_user', user_id=user.id) }}" method="POST" onsubmit="return confirm('Toggle user status?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button class="btn btn-sm {% if user.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" title="Toggle Active">
+                  <i class="bi bi-{% if user.is_active %}pause{% else %}play{% endif %}"></i>
+                </button>
+              </form>
+            </div>
+            <!-- Tier modal -->
+            <div class="modal fade" id="tierModal{{ user.id }}" tabindex="-1">
+              <div class="modal-dialog modal-sm"><div class="modal-content">
+                <div class="modal-header"><h6 class="modal-title">Set Tier: {{ user.username }}</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <form action="{{ url_for('admin.update_user_tier', user_id=user.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <div class="modal-body">
+                    <select name="tier" class="form-select">
+                      {% for t in ['standard','silver','gold','platinum'] %}
+                      <option value="{{ t }}" {% if user.tier==t %}selected{% endif %}>{{ t|capitalize }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="modal-footer"><button type="submit" class="btn btn-primary btn-sm w-100">Update Tier</button></div>
+                </form>
+              </div></div>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-5 text-muted">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

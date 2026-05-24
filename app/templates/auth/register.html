@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Register — Macro Wholesale{% endblock %}
+{% block content %}
+<div class="py-5" style="background:linear-gradient(135deg,#f8f9fb,#e9ecef)">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7">
+        <div class="text-center mb-4">
+          <a href="{{ url_for('main.index') }}" class="text-decoration-none">
+            <h2 class="fw-800" style="color:#0f1117">MACRO<span style="color:#ff6b35">WHOLESALE</span></h2>
+          </a>
+          <p class="text-muted">Create your business account</p>
+        </div>
+        <div class="card shadow-lg border-0 rounded-4 p-4">
+          <div class="card-body">
+            <h4 class="fw-700 mb-4">Create Account 🚀</h4>
+            <!-- Role selector -->
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role_sel" id="role_buyer" value="buyer" checked/>
+                <label class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center" for="role_buyer">
+                  <i class="bi bi-bag-check fs-3 mb-1"></i>
+                  <span class="fw-600">I'm a Buyer</span>
+                  <small class="text-muted">Purchase wholesale goods</small>
+                </label>
+              </div>
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role_sel" id="role_supplier" value="supplier"/>
+                <label class="btn btn-outline-success w-100 py-3 d-flex flex-column align-items-center" for="role_supplier">
+                  <i class="bi bi-shop fs-3 mb-1"></i>
+                  <span class="fw-600">I'm a Supplier</span>
+                  <small class="text-muted">Sell wholesale goods</small>
+                </label>
+              </div>
+            </div>
+            <form method="POST" id="regForm">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <input type="hidden" name="role" id="roleInput" value="buyer"/>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-500">Username <span class="text-danger">*</span></label>
+                  <input type="text" name="username" class="form-control" placeholder="johndoe" required/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-500">Email <span class="text-danger">*</span></label>
+                  <input type="email" name="email" class="form-control" placeholder="you@company.com" required/>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label fw-500">Company Name <span class="text-danger">*</span></label>
+                  <input type="text" name="company_name" class="form-control" placeholder="Acme Corp Ltd." required/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-500">Phone</label>
+                  <input type="tel" name="phone" class="form-control" placeholder="+1 234 567 8900"/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-500">Password <span class="text-danger">*</span></label>
+                  <input type="password" name="password" class="form-control" placeholder="Min 8 characters" required/>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label fw-500">Confirm Password <span class="text-danger">*</span></label>
+                  <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required/>
+                </div>
+              </div>
+              <div class="form-check mt-3 mb-4">
+                <input class="form-check-input" type="checkbox" id="terms" required/>
+                <label class="form-check-label small" for="terms">
+                  I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-600">
+                <i class="bi bi-person-check me-2"></i>Create Account
+              </button>
+            </form>
+          </div>
+        </div>
+        <p class="text-center mt-3 text-muted small">
+          Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-600 text-decoration-none">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('input[name="role_sel"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    document.getElementById('roleInput').value = radio.value;
+  });
+});
+</script>
+{% endblock %}

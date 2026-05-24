@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% block title %}Categories — Macro Wholesale{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-800 mb-0">Categories</h2>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCatModal">
+    <i class="bi bi-plus-circle me-2"></i>Add Category
+  </button>
+</div>
+<div class="row g-4">
+  {% for cat in categories %}
+  <div class="col-sm-6 col-lg-4">
+    <div class="card border-0 shadow-sm p-3 d-flex flex-row align-items-center gap-3">
+      <div class="bg-primary bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center" style="width:50px;height:50px">
+        <i class="bi {{ cat.icon }} fs-4 text-primary"></i>
+      </div>
+      <div class="flex-grow-1">
+        <div class="fw-700">{{ cat.name }}</div>
+        <div class="small text-muted">{{ cat.products.count() }} products</div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center py-5 text-muted">No categories yet.</div>
+  {% endfor %}
+</div>
+
+<!-- New category modal -->
+<div class="modal fade" id="newCatModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">New Category</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-500">Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g. Electronics"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-500">Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-500">Bootstrap Icon</label>
+          <input type="text" name="icon" class="form-control" value="bi-box" placeholder="e.g. bi-cpu, bi-truck"/>
+          <div class="form-text">Find icons at <a href="https://icons.getbootstrap.com" target="_blank">icons.getbootstrap.com</a></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}
